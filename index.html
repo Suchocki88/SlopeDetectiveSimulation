@@ -3,374 +3,956 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Star Sizes & Masses Educational Simulation</title>
+    <title>Slope Stability Engineering Simulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --earth-dark: #1a1612;
+            --earth-mid: #2d2520;
+            --earth-warm: #3d322a;
+            --sand: #c4a882;
+            --clay: #8b6f5c;
+            --green-life: #4a7c59;
+            --green-bright: #6db87b;
+            --water-blue: #5b8fa8;
+            --warning-red: #c45c4a;
+            --warning-yellow: #d4a843;
+            --safe-green: #5a9e6a;
+            --text-primary: #e8ddd0;
+            --text-secondary: #a89880;
+            --accent: #d4a843;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: 'Arial', sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a3a 100%);
-            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--earth-dark);
+            color: var(--text-primary);
             min-height: 100vh;
+            overflow-x: hidden;
         }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        
-        h1 {
+
+        .header {
             text-align: center;
-            color: #f8f8f8;
-            margin-bottom: 10px;
+            padding: 30px 20px 15px;
+            border-bottom: 1px solid rgba(196, 168, 130, 0.15);
+        }
+
+        .header h1 {
+            font-family: 'Instrument Serif', serif;
             font-size: 2.2em;
+            color: var(--sand);
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
         }
-        
-        .subtitle {
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr 300px;
+            gap: 0;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* LEFT PANEL - Controls */
+        .controls-panel {
+            background: var(--earth-mid);
+            padding: 24px 20px;
+            border-right: 1px solid rgba(196, 168, 130, 0.1);
+            overflow-y: auto;
+        }
+
+        .control-section {
+            margin-bottom: 24px;
+        }
+
+        .control-section h3 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.05em;
+            color: var(--sand);
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(196, 168, 130, 0.12);
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.82em;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-row input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--earth-warm);
+            outline: none;
+        }
+
+        .slider-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .slider-value {
+            font-size: 0.9em;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 36px;
+            text-align: right;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .option-btn {
+            background: var(--earth-warm);
+            border: 2px solid transparent;
+            color: var(--text-secondary);
+            padding: 8px 6px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            transition: all 0.2s;
             text-align: center;
-            color: #cccccc;
-            margin-bottom: 30px;
-            font-size: 1.1em;
         }
-        
-        .mode-switch {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 20px;
+
+        .option-btn:hover { border-color: rgba(196, 168, 130, 0.3); }
+
+        .option-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(212, 168, 67, 0.1);
         }
-        
-        .mode-switch button {
-            background-color: #2c3e50;
-            color: white;
+
+        .run-btn {
+            width: 100%;
+            background: var(--accent);
+            color: var(--earth-dark);
             border: none;
-            padding: 12px 20px;
-            border-radius: 25px;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 700;
+            font-family: 'DM Sans', sans-serif;
             cursor: pointer;
-            font-size: 16px;
-            transition: all 0.3s ease;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
         }
-        
-        .mode-switch button.active {
-            background-color: #e74c3c;
-            transform: scale(1.05);
-        }
-        
-        .controls {
+
+        .run-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(212, 168, 67, 0.3); }
+
+        /* CENTER - Visualization */
+        .viz-panel {
+            padding: 24px;
             display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 20px;
         }
-        
-        .controls button {
-            background-color: #3498db;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s ease;
-        }
-        
-        .controls button.active {
-            background-color: #e74c3c;
-        }
-        
-        .zoom-controls {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        
-        .zoom-controls button {
-            background-color: #8e44ad;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        
-        .simulation-area {
+
+        .slope-viz {
             position: relative;
             width: 100%;
-            height: 600px;
-            background: radial-gradient(circle at center, #1a1a3a 0%, #0a0a2a 100%);
-            border: 2px solid #444;
-            border-radius: 15px;
+            height: 340px;
+            background: linear-gradient(180deg, #2a3a4a 0%, #1e2e3e 40%, transparent 40%);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(196, 168, 130, 0.1);
+        }
+
+        .slope-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .tradeoff-chart {
+            background: var(--earth-mid);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(196, 168, 130, 0.1);
+        }
+
+        .tradeoff-chart h3 {
+            font-family: 'Instrument Serif', serif;
+            color: var(--sand);
+            margin-bottom: 16px;
+            font-size: 1.05em;
+        }
+
+        .bar-group {
+            margin-bottom: 14px;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82em;
+            margin-bottom: 4px;
+        }
+
+        .bar-label span:first-child { color: var(--text-secondary); }
+        .bar-label span:last-child { font-weight: 700; }
+
+        .bar-track {
+            width: 100%;
+            height: 10px;
+            background: var(--earth-warm);
+            border-radius: 5px;
             overflow: hidden;
         }
-        
-        .star {
-            position: absolute;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 0 20px currentColor;
-            animation: starGlow 3s ease-in-out infinite alternate;
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.8s ease, background 0.5s ease;
         }
-        
-        @keyframes starGlow {
-            0% { 
-                box-shadow: 0 0 10px currentColor;
-                transform: scale(1);
-            }
-            100% { 
-                box-shadow: 0 0 30px currentColor, 0 0 40px currentColor;
-                transform: scale(1.02);
-            }
+
+        /* RIGHT PANEL - Results */
+        .results-panel {
+            background: var(--earth-mid);
+            padding: 24px 20px;
+            border-left: 1px solid rgba(196, 168, 130, 0.1);
+            overflow-y: auto;
         }
-        
-        .star-label {
-            position: absolute;
-            color: white;
-            font-size: 12px;
-            font-weight: bold;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-            pointer-events: none;
-            white-space: nowrap;
+
+        .results-panel h3 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.05em;
+            color: var(--sand);
+            margin-bottom: 16px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(196, 168, 130, 0.12);
         }
-        
-        .info-panel {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            background: rgba(0,0,0,0.8);
-            padding: 15px;
+
+        .result-card {
+            background: var(--earth-warm);
             border-radius: 10px;
-            max-width: 300px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--text-secondary);
+            transition: border-color 0.5s;
         }
-        
-        .info-panel h3 {
-            margin-top: 0;
-            color: #3498db;
+
+        .result-card.good { border-left-color: var(--safe-green); }
+        .result-card.moderate { border-left-color: var(--warning-yellow); }
+        .result-card.poor { border-left-color: var(--warning-red); }
+
+        .result-card .rc-label {
+            font-size: 0.75em;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
         }
-        
-        .mode-indicator {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(231, 76, 60, 0.9);
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-weight: bold;
+
+        .result-card .rc-value {
+            font-size: 1.4em;
+            font-weight: 700;
         }
-        
-        .zoom-display {
+
+        .result-card .rc-detail {
+            font-size: 0.78em;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .overall-verdict {
+            background: var(--earth-warm);
+            border-radius: 12px;
+            padding: 18px;
             text-align: center;
-            margin: 10px 0;
-            font-weight: bold;
-            color: #3498db;
+            margin-bottom: 16px;
+        }
+
+        .verdict-label {
+            font-size: 0.75em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .verdict-score {
+            font-family: 'Instrument Serif', serif;
+            font-size: 2.8em;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .verdict-text {
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .scenario-box {
+            background: rgba(212, 168, 67, 0.08);
+            border: 1px solid rgba(212, 168, 67, 0.2);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 16px;
+        }
+
+        .scenario-box h4 {
+            font-size: 0.82em;
+            color: var(--accent);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scenario-box p {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .system-interactions {
+            margin-top: 16px;
+        }
+
+        .system-interactions h3 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.05em;
+            color: var(--sand);
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(196, 168, 130, 0.12);
+        }
+
+        .interaction-item {
+            font-size: 0.78em;
+            color: var(--text-secondary);
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(196, 168, 130, 0.06);
+            line-height: 1.5;
+        }
+
+        .interaction-item strong {
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .controls-panel, .results-panel {
+                border: none;
+                border-bottom: 1px solid rgba(196, 168, 130, 0.1);
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Star Sizes & Masses Comparison</h1>
-        <p class="subtitle"><strong>All proportions shown at TRUE SCALE!</strong></p>
-        
-        <div class="mode-switch">
-            <button id="mass-mode" class="active">Compare by Mass</button>
-            <button id="size-mode">Compare by Size (Diameter)</button>
-        </div>
-        
-        <div class="controls">
-            <button id="all-stars" class="active">All Stars</button>
-            <button id="sun">Sun</button>
-            <button id="vega">Vega</button>
-            <button id="rigel">Rigel</button>
-            <button id="arcturus">Arcturus</button>
-            <button id="alpha-ceti">Alpha Ceti</button>
-            <button id="antares">Antares</button>
-            <button id="betelgeuse">Betelgeuse A</button>
-            <button id="cephei">Cephei A</button>
-        </div>
-        
-        <div class="zoom-controls">
-            <button onclick="zoomOut()">Zoom Out</button>
-            <button onclick="zoomIn()">Zoom In</button>
-            <button onclick="resetZoom()">Reset View</button>
-            <button onclick="toggleLabels()">Toggle Labels</button>
-        </div>
-        
-        <div class="zoom-display" id="zoom-display">Zoom: 10%</div>
-        
-        <div class="simulation-area" id="simulation">
-            <div class="info-panel" id="info-panel">
-                <h3>Star Information</h3>
-                <p>Click on any star to see its details</p>
+    <div class="header">
+        <h1>Slope Stability Engineering Simulator</h1>
+        <p>Design a slope stabilization solution by adjusting engineering variables. Observe how your choices affect multiple interacting systems — geological, hydrological, biological, and economic.</p>
+    </div>
+
+    <div class="main-grid">
+        <!-- LEFT: Controls -->
+        <div class="controls-panel">
+            <div class="control-section">
+                <h3>Site Conditions</h3>
+                <div class="control-group">
+                    <label>Slope Angle</label>
+                    <div class="slider-row">
+                        <input type="range" id="angle" min="10" max="60" value="35" oninput="updateAngleDisplay()">
+                        <span class="slider-value" id="angle-val">35°</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Rainfall Intensity</label>
+                    <div class="option-grid">
+                        <button class="option-btn active" onclick="setOption('rain', 'light', this)">Light</button>
+                        <button class="option-btn" onclick="setOption('rain', 'moderate', this)">Moderate</button>
+                        <button class="option-btn" onclick="setOption('rain', 'heavy', this)">Heavy</button>
+                        <button class="option-btn" onclick="setOption('rain', 'extreme', this)">Extreme</button>
+                    </div>
+                </div>
             </div>
-            <div class="mode-indicator" id="mode-indicator">By Mass</div>
+
+            <div class="control-section">
+                <h3>Engineering Solutions</h3>
+                <div class="control-group">
+                    <label>Soil Type</label>
+                    <div class="option-grid">
+                        <button class="option-btn active" onclick="setOption('soil', 'sand', this)">Sand</button>
+                        <button class="option-btn" onclick="setOption('soil', 'clay', this)">Clay</button>
+                        <button class="option-btn" onclick="setOption('soil', 'mixed', this)">Mixed Soil</button>
+                        <button class="option-btn" onclick="setOption('soil', 'gravel', this)">Gravel</button>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Vegetation</label>
+                    <div class="option-grid">
+                        <button class="option-btn active" onclick="setOption('veg', 'none', this)">None</button>
+                        <button class="option-btn" onclick="setOption('veg', 'grass', this)">Grass</button>
+                        <button class="option-btn" onclick="setOption('veg', 'shrubs', this)">Shrubs</button>
+                        <button class="option-btn" onclick="setOption('veg', 'trees', this)">Deep-Root Trees</button>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Drainage System</label>
+                    <div class="option-grid">
+                        <button class="option-btn active" onclick="setOption('drain', 'none', this)">None</button>
+                        <button class="option-btn" onclick="setOption('drain', 'basic', this)">Basic</button>
+                        <button class="option-btn" onclick="setOption('drain', 'engineered', this)">Engineered</button>
+                        <button class="option-btn" onclick="setOption('drain', 'advanced', this)">Advanced</button>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Retaining Structure</label>
+                    <div class="option-grid">
+                        <button class="option-btn active" onclick="setOption('retaining', 'none', this)">None</button>
+                        <button class="option-btn" onclick="setOption('retaining', 'gabion', this)">Gabion Wall</button>
+                        <button class="option-btn" onclick="setOption('retaining', 'concrete', this)">Concrete Wall</button>
+                        <button class="option-btn" onclick="setOption('retaining', 'terraced', this)">Terracing</button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="run-btn" onclick="runSimulation()">▶ Run Simulation</button>
+        </div>
+
+        <!-- CENTER: Visualization -->
+        <div class="viz-panel">
+            <div class="slope-viz">
+                <canvas id="slope-canvas" class="slope-canvas"></canvas>
+            </div>
+
+            <div class="tradeoff-chart">
+                <h3>System Impact Dashboard</h3>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Slope Stability</span><span id="bar-stability-val">—</span></div>
+                    <div class="bar-track"><div class="bar-fill" id="bar-stability" style="width:0%; background: var(--safe-green)"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Runoff Control</span><span id="bar-runoff-val">—</span></div>
+                    <div class="bar-track"><div class="bar-fill" id="bar-runoff" style="width:0%; background: var(--water-blue)"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Erosion Resistance</span><span id="bar-erosion-val">—</span></div>
+                    <div class="bar-track"><div class="bar-fill" id="bar-erosion" style="width:0%; background: var(--clay)"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Habitat Quality</span><span id="bar-habitat-val">—</span></div>
+                    <div class="bar-track"><div class="bar-fill" id="bar-habitat" style="width:0%; background: var(--green-bright)"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Cost Efficiency</span><span id="bar-cost-val">—</span></div>
+                    <div class="bar-track"><div class="bar-fill" id="bar-cost" style="width:0%; background: var(--accent)"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Time to Effectiveness</span><span id="bar-time-val">—</span></div>
+                    <div class="bar-track"><div class="bar-fill" id="bar-time" style="width:0%; background: var(--sand)"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Results -->
+        <div class="results-panel">
+            <div class="overall-verdict" id="verdict-box">
+                <div class="verdict-label">Overall Assessment</div>
+                <div class="verdict-score" id="verdict-score" style="color: var(--text-secondary)">—</div>
+                <div class="verdict-text" id="verdict-text" style="color: var(--text-secondary)">Run simulation to see results</div>
+            </div>
+
+            <h3>Detailed Results</h3>
+            <div id="results-container">
+                <div class="result-card">
+                    <div class="rc-label">Status</div>
+                    <div class="rc-value" style="color: var(--text-secondary)">Awaiting Input</div>
+                    <div class="rc-detail">Adjust the engineering variables and click "Run Simulation" to model your proposed solution.</div>
+                </div>
+            </div>
+
+            <div class="system-interactions" id="interactions-container" style="display:none;">
+                <h3>System Interactions</h3>
+                <div id="interactions-list"></div>
+            </div>
+
+            <div class="scenario-box">
+                <h4>Engineering Context</h4>
+                <p>You are designing slope stabilization for a hillside community. Your solution must balance safety, cost, environmental impact, and long-term reliability. Every choice involves tradeoffs between these competing systems.</p>
+            </div>
         </div>
     </div>
 
     <script>
-        // Star data
-        const starData = [
-            { id: "sun", name: "Sun", diameter: 1, mass: 1, color: "#FFC107", temperature: "5,778 K", type: "G-type main-sequence" },
-            { id: "vega", name: "Vega", diameter: 2.5, mass: 2.1, color: "#64B5F6", temperature: "9,602 K", type: "A-type main-sequence" },
-            { id: "rigel", name: "Rigel", diameter: 78, mass: 21, color: "#1976D2", temperature: "12,100 K", type: "Blue supergiant" },
-            { id: "arcturus", name: "Arcturus", diameter: 26, mass: 1.1, color: "#FF8F00", temperature: "4,286 K", type: "Red giant" },
-            { id: "alpha-ceti", name: "Alpha Ceti", diameter: 84, mass: 2.5, color: "#FF6D00", temperature: "3,795 K", type: "Red giant" },
-            { id: "antares", name: "Antares", diameter: 700, mass: 12, color: "#D32F2F", temperature: "3,500 K", type: "Red supergiant" },
-            { id: "betelgeuse", name: "Betelgeuse A", diameter: 950, mass: 18, color: "#C62828", temperature: "3,500 K", type: "Red supergiant" },
-            { id: "cephei", name: "Cephei A", diameter: 1420, mass: 18.2, color: "#B71C1C", temperature: "3,500 K", type: "Red supergiant" }
-        ];
+        // State
+        let state = {
+            angle: 35,
+            rain: 'light',
+            soil: 'sand',
+            veg: 'none',
+            drain: 'none',
+            retaining: 'none'
+        };
 
-        // Global variables
-        let currentMode = 'mass';
-        let currentZoom = 0.1;
-        let showLabels = true;
-        let selectedStars = 'all-stars';
-
-        // Simple zoom functions
-        function zoomOut() {
-            currentZoom = currentZoom * 0.5;
-            updateDisplay();
-            renderStars();
+        function updateAngleDisplay() {
+            const val = document.getElementById('angle').value;
+            document.getElementById('angle-val').textContent = val + '°';
+            state.angle = parseInt(val);
+            drawSlope();
         }
 
-        function zoomIn() {
-            currentZoom = currentZoom * 2;
-            updateDisplay();
-            renderStars();
+        function setOption(category, value, btn) {
+            state[category] = value;
+            btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            drawSlope();
         }
 
-        function resetZoom() {
-            currentZoom = currentMode === 'mass' ? 0.1 : 0.01;
-            updateDisplay();
-            renderStars();
+        // Model parameters
+        const soilParams = {
+            sand:   { cohesion: 0.15, friction: 0.55, permeability: 0.9, erosionResist: 0.2, color: '#c4a882', name: 'Sand' },
+            clay:   { cohesion: 0.7,  friction: 0.3,  permeability: 0.15, erosionResist: 0.5, color: '#8b6f5c', name: 'Clay' },
+            mixed:  { cohesion: 0.45, friction: 0.45, permeability: 0.5, erosionResist: 0.5, color: '#7a6652', name: 'Mixed Soil' },
+            gravel: { cohesion: 0.1,  friction: 0.7,  permeability: 0.95, erosionResist: 0.65, color: '#9a8a78', name: 'Gravel' }
+        };
+
+        const vegParams = {
+            none:   { rootStrength: 0, runoffReduction: 0, habitat: 0.05, cost: 0, timeToEffect: 0, label: 'No vegetation' },
+            grass:  { rootStrength: 0.15, runoffReduction: 0.25, habitat: 0.35, cost: 0.1, timeToEffect: 0.15, label: 'Grass cover' },
+            shrubs: { rootStrength: 0.35, runoffReduction: 0.45, habitat: 0.65, cost: 0.25, timeToEffect: 0.4, label: 'Shrub planting' },
+            trees:  { rootStrength: 0.6, runoffReduction: 0.65, habitat: 0.95, cost: 0.45, timeToEffect: 0.85, label: 'Deep-rooted trees' }
+        };
+
+        const drainParams = {
+            none:       { effectiveness: 0, cost: 0, habitat: 0, label: 'No drainage' },
+            basic:      { effectiveness: 0.3, cost: 0.15, habitat: -0.05, label: 'Basic drainage' },
+            engineered: { effectiveness: 0.6, cost: 0.4, habitat: -0.15, label: 'Engineered drainage' },
+            advanced:   { effectiveness: 0.85, cost: 0.7, habitat: -0.25, label: 'Advanced drainage' }
+        };
+
+        const retainingParams = {
+            none:     { strength: 0, cost: 0, habitat: 0, visual: 0, label: 'No structure' },
+            gabion:   { strength: 0.4, cost: 0.3, habitat: 0.15, visual: -0.1, label: 'Gabion wall' },
+            concrete: { strength: 0.7, cost: 0.6, habitat: -0.2, visual: -0.35, label: 'Concrete wall' },
+            terraced: { strength: 0.55, cost: 0.5, habitat: 0.3, visual: 0.1, label: 'Terracing' }
+        };
+
+        const rainParams = {
+            light:    { intensity: 0.15, label: 'Light rainfall' },
+            moderate: { intensity: 0.4, label: 'Moderate rainfall' },
+            heavy:    { intensity: 0.7, label: 'Heavy rainfall' },
+            extreme:  { intensity: 0.95, label: 'Extreme rainfall' }
+        };
+
+        function computeResults() {
+            const soil = soilParams[state.soil];
+            const veg = vegParams[state.veg];
+            const drain = drainParams[state.drain];
+            const retain = retainingParams[state.retaining];
+            const rain = rainParams[state.rain];
+
+            const angleNorm = state.angle / 60;
+
+            // Stability: soil friction and cohesion resist gravity (angle), helped by roots, drainage, retaining
+            const gravityStress = Math.pow(angleNorm, 1.3);
+            const waterStress = rain.intensity * (1 - drain.effectiveness) * (1 - soil.permeability * 0.3);
+            const soilResist = soil.cohesion * 0.4 + soil.friction * (1 - angleNorm) * 0.6;
+            const vegResist = veg.rootStrength * 0.3;
+            const retainResist = retain.strength * 0.35;
+            const totalResist = soilResist + vegResist + retainResist;
+            const totalStress = gravityStress * 0.6 + waterStress * 0.4;
+            let stability = Math.max(0, Math.min(1, (totalResist / (totalStress + 0.15))));
+            stability = Math.min(1, stability);
+
+            // Runoff control
+            const baseRunoff = rain.intensity * (1 - soil.permeability * 0.3);
+            const runoffControl = Math.max(0, Math.min(1,
+                1 - baseRunoff + veg.runoffReduction * 0.4 + drain.effectiveness * 0.4
+            ));
+
+            // Erosion resistance
+            const erosion = Math.max(0, Math.min(1,
+                soil.erosionResist * 0.3 + veg.rootStrength * 0.25 + (1 - angleNorm) * 0.2 +
+                drain.effectiveness * 0.15 + retain.strength * 0.1
+            ));
+
+            // Habitat quality
+            const habitat = Math.max(0, Math.min(1,
+                veg.habitat * 0.5 + retain.habitat * 0.15 + drain.habitat * 0.1 +
+                (1 - angleNorm) * 0.15 + 0.1
+            ));
+
+            // Cost efficiency (inverse of total cost — lower cost = higher efficiency)
+            const totalCost = veg.cost + drain.cost + retain.cost;
+            const costEfficiency = Math.max(0, Math.min(1, 1 - totalCost * 0.75));
+
+            // Time to effectiveness (inverse — faster = higher score)
+            const maxTime = veg.timeToEffect * 0.6 + (retain.strength > 0 ? 0.15 : 0) + (drain.effectiveness > 0 ? 0.1 : 0);
+            const timeScore = Math.max(0, Math.min(1, 1 - maxTime));
+
+            return { stability, runoffControl, erosion, habitat, costEfficiency, timeScore, totalCost, rain, soil, veg, drain, retain, angleNorm };
         }
 
-        function updateDisplay() {
-            document.getElementById('zoom-display').textContent = `Zoom: ${Math.round(currentZoom * 100)}%`;
+        function getGrade(val) {
+            if (val >= 0.8) return { letter: 'A', label: 'Excellent', cls: 'good' };
+            if (val >= 0.65) return { letter: 'B', label: 'Good', cls: 'good' };
+            if (val >= 0.5) return { letter: 'C', label: 'Adequate', cls: 'moderate' };
+            if (val >= 0.35) return { letter: 'D', label: 'Marginal', cls: 'moderate' };
+            return { letter: 'F', label: 'Failing', cls: 'poor' };
         }
 
-        function toggleLabels() {
-            showLabels = !showLabels;
-            document.querySelectorAll('.star-label').forEach(label => {
-                label.style.display = showLabels ? 'block' : 'none';
+        function getColor(val) {
+            if (val >= 0.65) return 'var(--safe-green)';
+            if (val >= 0.4) return 'var(--warning-yellow)';
+            return 'var(--warning-red)';
+        }
+
+        function runSimulation() {
+            const r = computeResults();
+
+            // Update bars
+            const bars = [
+                { id: 'stability', val: r.stability, color: getColor(r.stability) },
+                { id: 'runoff', val: r.runoffControl, color: getColor(r.runoffControl) },
+                { id: 'erosion', val: r.erosion, color: getColor(r.erosion) },
+                { id: 'habitat', val: r.habitat, color: getColor(r.habitat) },
+                { id: 'cost', val: r.costEfficiency, color: getColor(r.costEfficiency) },
+                { id: 'time', val: r.timeScore, color: getColor(r.timeScore) }
+            ];
+
+            bars.forEach(b => {
+                const el = document.getElementById('bar-' + b.id);
+                el.style.width = Math.round(b.val * 100) + '%';
+                el.style.background = b.color;
+                document.getElementById('bar-' + b.id + '-val').textContent = Math.round(b.val * 100) + '%';
             });
-        }
 
-        function switchMode(mode) {
-            currentMode = mode;
-            document.querySelectorAll('.mode-switch button').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(mode + '-mode').classList.add('active');
-            document.getElementById('mode-indicator').textContent = mode === 'size' ? 'By Size' : 'By Mass';
-            renderStars();
-        }
+            // Overall score (weighted)
+            const overall = r.stability * 0.30 + r.runoffControl * 0.15 + r.erosion * 0.15 +
+                           r.habitat * 0.15 + r.costEfficiency * 0.15 + r.timeScore * 0.10;
+            const grade = getGrade(overall);
 
-        function selectStars(starId) {
-            selectedStars = starId;
-            document.querySelectorAll('.controls button').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(starId).classList.add('active');
-            renderStars();
-        }
+            const verdictScore = document.getElementById('verdict-score');
+            const verdictText = document.getElementById('verdict-text');
+            verdictScore.textContent = Math.round(overall * 100);
+            verdictScore.style.color = getColor(overall);
+            verdictText.textContent = grade.label + ' — ' + grade.letter + ' Rating';
+            verdictText.style.color = getColor(overall);
 
-        function renderStars() {
-            const simulation = document.getElementById('simulation');
-            simulation.innerHTML = `
-                <div class="info-panel" id="info-panel">
-                    <h3>Star Information</h3>
-                    <p>Click on any star to see its details</p>
+            // Detail cards
+            const stabGrade = getGrade(r.stability);
+            const container = document.getElementById('results-container');
+            container.innerHTML = `
+                <div class="result-card ${stabGrade.cls}">
+                    <div class="rc-label">Slope Stability</div>
+                    <div class="rc-value" style="color:${getColor(r.stability)}">${Math.round(r.stability * 100)}% — ${stabGrade.label}</div>
+                    <div class="rc-detail">${r.stability < 0.4 ? 'HIGH RISK: Slope failure likely under ' + r.rain.label + ' conditions.' : r.stability < 0.65 ? 'MODERATE RISK: Slope may fail under sustained ' + r.rain.label + '.' : 'Slope is well-stabilized for ' + r.rain.label + ' conditions.'}</div>
                 </div>
-                <div class="mode-indicator" id="mode-indicator">${currentMode === 'size' ? 'By Size' : 'By Mass'}</div>
+                <div class="result-card ${getGrade(r.runoffControl).cls}">
+                    <div class="rc-label">Runoff Control</div>
+                    <div class="rc-value" style="color:${getColor(r.runoffControl)}">${Math.round(r.runoffControl * 100)}%</div>
+                    <div class="rc-detail">${r.runoffControl < 0.4 ? 'Significant uncontrolled runoff — downstream flooding risk.' : 'Runoff is being managed by ' + r.veg.label + ' and ' + r.drain.label + '.'}</div>
+                </div>
+                <div class="result-card ${getGrade(r.erosion).cls}">
+                    <div class="rc-label">Erosion Resistance</div>
+                    <div class="rc-value" style="color:${getColor(r.erosion)}">${Math.round(r.erosion * 100)}%</div>
+                    <div class="rc-detail">${r.soil.name} has ${r.soil.erosionResist < 0.3 ? 'poor' : r.soil.erosionResist < 0.5 ? 'moderate' : 'good'} natural erosion resistance. ${state.veg !== 'none' ? 'Root systems from ' + r.veg.label + ' provide additional binding.' : 'No root systems to bind soil particles.'}</div>
+                </div>
+                <div class="result-card ${getGrade(r.habitat).cls}">
+                    <div class="rc-label">Habitat Quality</div>
+                    <div class="rc-value" style="color:${getColor(r.habitat)}">${Math.round(r.habitat * 100)}%</div>
+                    <div class="rc-detail">${r.habitat < 0.3 ? 'Minimal ecological value. Hard infrastructure dominates.' : r.habitat < 0.6 ? 'Some habitat provided, primarily by vegetation.' : 'Rich habitat supporting diverse species.'} ${state.retaining === 'concrete' ? 'Concrete wall reduces habitat connectivity.' : ''}</div>
+                </div>
+                <div class="result-card ${getGrade(r.costEfficiency).cls}">
+                    <div class="rc-label">Cost Efficiency</div>
+                    <div class="rc-value" style="color:${getColor(r.costEfficiency)}">${Math.round(r.costEfficiency * 100)}%</div>
+                    <div class="rc-detail">Solution cost index: $${Math.round(r.totalCost * 850 + 50)}K per 100m section. ${r.totalCost > 0.8 ? 'Very expensive — may exceed community budget.' : r.totalCost > 0.5 ? 'Significant investment required.' : 'Within typical municipal budgets.'}</div>
+                </div>
+                <div class="result-card ${getGrade(r.timeScore).cls}">
+                    <div class="rc-label">Time to Full Effectiveness</div>
+                    <div class="rc-value" style="color:${getColor(r.timeScore)}">${r.timeScore > 0.8 ? 'Immediate' : r.timeScore > 0.5 ? '1–3 years' : r.timeScore > 0.3 ? '3–8 years' : '8–15+ years'}</div>
+                    <div class="rc-detail">${state.veg === 'trees' ? 'Deep-rooted trees take years to establish but provide the best long-term stability.' : state.veg === 'shrubs' ? 'Shrubs establish in 2–4 growing seasons.' : 'Engineered solutions provide immediate benefit.'}</div>
+                </div>
             `;
 
-            const simWidth = simulation.clientWidth;
-            const simHeight = simulation.clientHeight;
-            const baseSize = 30;
+            // System interactions
+            const intContainer = document.getElementById('interactions-container');
+            intContainer.style.display = 'block';
+            const intList = document.getElementById('interactions-list');
+            let interactions = [];
 
-            // Determine which stars to show
-            let starsToShow = starData;
-            if (selectedStars !== 'all-stars') {
-                const sunData = starData.find(star => star.id === 'sun');
-                const selectedStar = starData.find(star => star.id === selectedStars);
-                if (selectedStar && selectedStar.id !== 'sun') {
-                    starsToShow = [sunData, selectedStar];
-                } else if (selectedStars === 'sun') {
-                    starsToShow = [sunData];
+            if (state.drain === 'advanced' && state.veg === 'trees') {
+                interactions.push('<strong>Drainage ↔ Vegetation:</strong> Advanced drainage may lower water table below root zone, reducing tree survival. Consider moderate drainage instead.');
+            }
+            if (state.soil === 'sand' && state.veg === 'trees') {
+                interactions.push('<strong>Soil ↔ Vegetation:</strong> Sandy soil has poor water retention — deep-rooted trees may struggle without irrigation, adding hidden costs.');
+            }
+            if (state.retaining === 'concrete' && state.veg !== 'none') {
+                interactions.push('<strong>Structure ↔ Habitat:</strong> Concrete wall blocks root growth and animal movement, fragmenting the habitat your vegetation creates.');
+            }
+            if (state.retaining === 'terraced' && state.veg !== 'none') {
+                interactions.push('<strong>Structure + Vegetation:</strong> Terracing creates level planting surfaces that enhance vegetation establishment — a synergistic combination.');
+            }
+            if (r.rain.intensity > 0.6 && state.drain === 'none') {
+                interactions.push('<strong>Rainfall ↔ Stability:</strong> Without drainage, heavy rainfall saturates soil, dramatically increasing pore water pressure and landslide risk.');
+            }
+            if (state.angle > 45 && state.retaining === 'none') {
+                interactions.push('<strong>Angle ↔ Gravity:</strong> Above 45°, gravitational forces exceed the cohesive strength of most soils. Retaining structures become essential.');
+            }
+            if (state.retaining === 'gabion' && state.veg !== 'none') {
+                interactions.push('<strong>Structure + Habitat:</strong> Gabion walls provide crevices for vegetation colonization, enhancing both stability and ecological value over time.');
+            }
+            if (state.soil === 'clay' && r.rain.intensity > 0.5) {
+                interactions.push('<strong>Soil ↔ Water:</strong> Clay\'s low permeability causes water to pool on the surface, increasing runoff and reducing infiltration to roots.');
+            }
+            if (r.costEfficiency < 0.3 && r.stability > 0.7) {
+                interactions.push('<strong>Cost ↔ Safety:</strong> This solution is very effective but expensive. Could a phased approach — drainage now, trees over time — achieve similar results at lower cost?');
+            }
+            if (interactions.length === 0) {
+                interactions.push('<strong>Note:</strong> Adjust multiple variables to discover how systems interact. Try combining vegetation with different drainage or retaining options.');
+            }
+
+            intList.innerHTML = interactions.map(i => `<div class="interaction-item">${i}</div>`).join('');
+
+            drawSlope();
+        }
+
+        // Canvas drawing
+        function drawSlope() {
+            const canvas = document.getElementById('slope-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            const W = canvas.width;
+            const H = canvas.height;
+
+            // Sky
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.5);
+            skyGrad.addColorStop(0, '#1a2a3a');
+            skyGrad.addColorStop(1, '#2a3a4a');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Calculate slope geometry
+            const angle = state.angle * Math.PI / 180;
+            const slopeStartX = W * 0.15;
+            const slopeEndX = W * 0.85;
+            const baseY = H * 0.85;
+            const topY = H * 0.25;
+            const slopeRise = Math.tan(angle) * (slopeEndX - slopeStartX) * 0.5;
+            const clampedRise = Math.min(slopeRise, baseY - topY);
+            const midX = (slopeStartX + slopeEndX) / 2;
+
+            // Ground fill
+            const soil = soilParams[state.soil];
+            ctx.fillStyle = soil.color;
+            ctx.beginPath();
+            ctx.moveTo(0, baseY);
+            ctx.lineTo(slopeStartX, baseY);
+            ctx.lineTo(midX, baseY - clampedRise);
+            ctx.lineTo(slopeEndX, baseY - clampedRise * 0.3);
+            ctx.lineTo(W, baseY - clampedRise * 0.3);
+            ctx.lineTo(W, H);
+            ctx.lineTo(0, H);
+            ctx.closePath();
+            ctx.fill();
+
+            // Soil texture lines
+            ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 8; i++) {
+                const y = baseY + i * 8;
+                if (y < H) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(W, y);
+                    ctx.stroke();
                 }
             }
 
-            // Position and size stars
-            starsToShow.forEach((star, index) => {
-                const property = currentMode === 'size' ? star.diameter : star.mass;
-                const scaledSize = baseSize * property * currentZoom;
-                
-                let xPos, yPos;
-                if (starsToShow.length === 1) {
-                    xPos = simWidth / 2 - scaledSize / 2;
-                    yPos = simHeight / 2 - scaledSize / 2;
-                } else if (starsToShow.length === 2) {
-                    xPos = (index === 0) ? simWidth * 0.25 - scaledSize / 2 : simWidth * 0.75 - scaledSize / 2;
-                    yPos = simHeight / 2 - scaledSize / 2;
-                } else {
-                    const spacing = simWidth / (starsToShow.length + 1);
-                    xPos = spacing * (index + 1) - scaledSize / 2;
-                    yPos = simHeight / 2 - scaledSize / 2;
+            // Retaining structure
+            if (state.retaining !== 'none') {
+                const retX = slopeStartX + (midX - slopeStartX) * 0.3;
+                const retBaseY = baseY;
+                const retTopY = baseY - clampedRise * 0.5;
+                const retW = 20;
+
+                if (state.retaining === 'concrete') {
+                    ctx.fillStyle = '#888';
+                    ctx.fillRect(retX, retTopY, retW, retBaseY - retTopY);
+                    ctx.strokeStyle = '#666';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(retX, retTopY, retW, retBaseY - retTopY);
+                } else if (state.retaining === 'gabion') {
+                    ctx.fillStyle = '#7a7a6a';
+                    for (let gy = retTopY; gy < retBaseY; gy += 15) {
+                        ctx.fillRect(retX, gy, retW, 13);
+                        ctx.strokeStyle = '#555';
+                        ctx.strokeRect(retX, gy, retW, 13);
+                    }
+                } else if (state.retaining === 'terraced') {
+                    const steps = 4;
+                    const stepH = (retBaseY - retTopY) / steps;
+                    const stepW = (midX - slopeStartX) / steps;
+                    ctx.fillStyle = soil.color;
+                    ctx.strokeStyle = '#5a5040';
+                    ctx.lineWidth = 2;
+                    for (let s = 0; s < steps; s++) {
+                        const sx = slopeStartX + s * stepW;
+                        const sy = retBaseY - s * stepH;
+                        ctx.fillRect(sx, sy - stepH, stepW + 4, stepH);
+                        ctx.strokeRect(sx, sy - stepH, stepW + 4, stepH);
+                    }
                 }
+            }
 
-                createStarElement(star, xPos, yPos, scaledSize);
-            });
+            // Vegetation
+            if (state.veg !== 'none') {
+                const vegCount = state.veg === 'grass' ? 30 : state.veg === 'shrubs' ? 15 : 8;
+                const vegH = state.veg === 'grass' ? 8 : state.veg === 'shrubs' ? 20 : 35;
+
+                for (let i = 0; i < vegCount; i++) {
+                    const t = i / vegCount;
+                    const vx = slopeStartX + t * (slopeEndX - slopeStartX);
+                    let vy;
+                    if (vx < midX) {
+                        vy = baseY - ((vx - slopeStartX) / (midX - slopeStartX)) * clampedRise;
+                    } else {
+                        vy = baseY - clampedRise + ((vx - midX) / (slopeEndX - midX)) * clampedRise * 0.7;
+                    }
+
+                    if (state.veg === 'grass') {
+                        ctx.strokeStyle = '#4a7c59';
+                        ctx.lineWidth = 1.5;
+                        for (let g = -2; g <= 2; g++) {
+                            ctx.beginPath();
+                            ctx.moveTo(vx + g * 2, vy);
+                            ctx.lineTo(vx + g * 2 + g, vy - vegH - Math.random() * 4);
+                            ctx.stroke();
+                        }
+                    } else if (state.veg === 'shrubs') {
+                        ctx.fillStyle = '#3d6b4a';
+                        ctx.beginPath();
+                        ctx.arc(vx, vy - vegH / 2, vegH / 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#4a7c59';
+                        ctx.beginPath();
+                        ctx.arc(vx + 5, vy - vegH / 2 - 3, vegH / 3, 0, Math.PI * 2);
+                        ctx.fill();
+                        // Root hint
+                        ctx.strokeStyle = 'rgba(74, 124, 89, 0.3)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(vx, vy);
+                        ctx.lineTo(vx - 5, vy + 12);
+                        ctx.moveTo(vx, vy);
+                        ctx.lineTo(vx + 5, vy + 10);
+                        ctx.stroke();
+                    } else if (state.veg === 'trees') {
+                        // Trunk
+                        ctx.fillStyle = '#5a4030';
+                        ctx.fillRect(vx - 2, vy - vegH * 0.6, 4, vegH * 0.6);
+                        // Canopy
+                        ctx.fillStyle = '#2d5a3a';
+                        ctx.beginPath();
+                        ctx.moveTo(vx, vy - vegH - 5);
+                        ctx.lineTo(vx - 14, vy - vegH * 0.4);
+                        ctx.lineTo(vx + 14, vy - vegH * 0.4);
+                        ctx.closePath();
+                        ctx.fill();
+                        // Deep roots
+                        ctx.strokeStyle = 'rgba(90, 64, 48, 0.4)';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(vx, vy);
+                        ctx.lineTo(vx - 12, vy + 25);
+                        ctx.moveTo(vx, vy);
+                        ctx.lineTo(vx + 10, vy + 22);
+                        ctx.moveTo(vx, vy);
+                        ctx.lineTo(vx, vy + 28);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Drainage indicators
+            if (state.drain !== 'none') {
+                ctx.strokeStyle = 'rgba(91, 143, 168, 0.5)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 2;
+                const drainCount = state.drain === 'basic' ? 2 : state.drain === 'engineered' ? 4 : 6;
+                for (let d = 0; d < drainCount; d++) {
+                    const t = (d + 0.5) / drainCount;
+                    const dx = slopeStartX + t * (midX - slopeStartX);
+                    const dy = baseY - ((dx - slopeStartX) / (midX - slopeStartX)) * clampedRise;
+                    ctx.beginPath();
+                    ctx.moveTo(dx, dy + 5);
+                    ctx.lineTo(dx - 15, dy + 30);
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+            }
+
+            // Rain
+            if (state.rain !== 'light' || true) {
+                const rainIntensity = rainParams[state.rain].intensity;
+                const dropCount = Math.floor(rainIntensity * 60);
+                ctx.strokeStyle = `rgba(100, 160, 200, ${0.2 + rainIntensity * 0.4})`;
+                ctx.lineWidth = 1;
+                for (let i = 0; i < dropCount; i++) {
+                    const rx = Math.random() * W;
+                    const ry = Math.random() * H * 0.8;
+                    ctx.beginPath();
+                    ctx.moveTo(rx, ry);
+                    ctx.lineTo(rx - 2, ry + 6 + rainIntensity * 8);
+                    ctx.stroke();
+                }
+            }
+
+            // Angle label
+            ctx.fillStyle = 'rgba(232, 221, 208, 0.8)';
+            ctx.font = '14px DM Sans';
+            ctx.fillText(state.angle + '°', slopeStartX + 30, baseY - 10);
+
+            // Draw angle arc
+            ctx.strokeStyle = 'rgba(232, 221, 208, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(slopeStartX, baseY, 40, -angle, 0);
+            ctx.stroke();
         }
-
-        function createStarElement(star, x, y, size) {
-            const simulation = document.getElementById('simulation');
-            
-            const starElement = document.createElement('div');
-            starElement.className = 'star';
-            starElement.dataset.starId = star.id;
-            starElement.style.left = x + 'px';
-            starElement.style.top = y + 'px';
-            starElement.style.width = size + 'px';
-            starElement.style.height = size + 'px';
-            starElement.style.backgroundColor = star.color;
-            starElement.style.color = star.color;
-            starElement.onclick = () => showStarInfo(star);
-
-            const label = document.createElement('div');
-            label.className = 'star-label';
-            label.textContent = star.name;
-            label.style.left = (x + size / 2) + 'px';
-            label.style.top = (y + size + 10) + 'px';
-            label.style.transform = 'translateX(-50%)';
-            label.style.display = showLabels ? 'block' : 'none';
-
-            simulation.appendChild(starElement);
-            simulation.appendChild(label);
-        }
-
-        function showStarInfo(star) {
-            const infoPanel = document.getElementById('info-panel');
-            infoPanel.innerHTML = `
-                <h3>${star.name}</h3>
-                <p><strong>Type:</strong> ${star.type}</p>
-                <p><strong>Temperature:</strong> ${star.temperature}</p>
-                <p><strong>Size:</strong> ${star.diameter}× Sun's diameter</p>
-                <p><strong>Mass:</strong> ${star.mass}× Sun's mass</p>
-                <p><strong>Density insight:</strong> ${star.diameter > star.mass * 10 ? 'Very low density!' : 'Relatively dense'}</p>
-            `;
-        }
-
-        // Event listeners
-        document.getElementById('mass-mode').onclick = () => switchMode('mass');
-        document.getElementById('size-mode').onclick = () => switchMode('size');
-
-        document.querySelectorAll('.controls button').forEach(button => {
-            button.onclick = () => selectStars(button.id);
-        });
 
         // Initialize
-        updateDisplay();
-        renderStars();
+        window.addEventListener('resize', drawSlope);
+        drawSlope();
     </script>
 </body>
 </html>
